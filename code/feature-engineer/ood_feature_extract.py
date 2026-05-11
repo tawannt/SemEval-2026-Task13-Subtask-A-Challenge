@@ -1,8 +1,8 @@
 """Combined code-only OOD feature extraction for SemEval 2026 Task 13 Subtask A.
 
-Merges the legacy 36-feature set from ood_code_feature_pipeline.py with the
-18-feature set from ood_code_feature_pipeline2.py. Metadata columns such as
-code, generator, and language are preserved in the output parquet files.
+Merges the 36-feature set from ood_code_feature_pipeline.py with the 18-feature
+set from ood_code_feature_pipeline2.py. Metadata columns such as code,
+generator, and language are preserved in the output parquet files.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import pandas as pd
 from tqdm.auto import tqdm
 
 
-# Legacy (pipeline1) regexes and vocab.
+# Pipeline A regexes and vocab.
 LEGACY_TOKEN_RE = re.compile(r"\b[A-Za-z_][A-Za-z_0-9]*\b")
 LEGACY_COMMENT_LINE_RE = re.compile(r"^\s*(//|#|/\*|\*|<!--)")
 LEGACY_INLINE_COMMENT_RE = re.compile(r"\S.*(//|#|/\*)")
@@ -174,7 +174,7 @@ DEF_WORDS = {
     "static",
 }
 
-# Robust (pipeline2) regexes.
+# Pipeline B regexes.
 ROBUST_WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 ROBUST_COMMENT_LINE_RE = re.compile(r"^\s*(#|//|/\*|\*)")
 ROBUST_COMMENT_TEXT_RE = re.compile(r"^\s*(#|//|/\*|\*)\s?(.*)$")
@@ -914,8 +914,7 @@ def main() -> None:
 
     manifest = {
         "feature_columns": list(feature_cols),
-        "legacy_feature_columns": LEGACY_FEATURE_COLUMNS,
-        "robust_feature_columns": ROBUST_FEATURE_COLUMNS,
+        "all_feature_columns": FEATURE_COLUMNS,
         "diagnostic_columns_not_exported": DIAGNOSTIC_COLUMNS,
         "dropped_length_correlated_features": list(dropped),
         "length_correlation_diagnostics": corr_diagnostics,
@@ -926,9 +925,6 @@ def main() -> None:
         "chunksize": args.chunksize,
         "output_dir": str(args.output_dir),
         "metadata_passthrough_only": ["code", "generator", "language"],
-        "renamed_features": {
-            "identifier_ttr_legacy": "Legacy identifier TTR (pipeline1) to avoid name clash",
-        },
         "shapes": {split: list(shape) for split, shape in shapes.items()},
         "timings_seconds": timings,
     }
@@ -938,8 +934,7 @@ def main() -> None:
     )
 
     print("\n=== Feature Engineering Summary ===")
-    print(f"Legacy features: {len(LEGACY_FEATURE_COLUMNS)}")
-    print(f"Robust features: {len(ROBUST_FEATURE_COLUMNS)}")
+    print(f"Total features: {len(FEATURE_COLUMNS)}")
     print(f"Exported features: {len(feature_cols)}")
     print(f"Dropped length-correlated features: {dropped if dropped else 'None'}")
     print("Shapes:")
