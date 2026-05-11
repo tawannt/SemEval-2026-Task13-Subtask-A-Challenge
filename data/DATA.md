@@ -6,7 +6,7 @@
 ---
 
 ## 0. Path to data
-`"/Users/tawannt/Study/University/ThirdYear/SecondTerm/Statiscal Liguistic/challenge/data"`
+`"/e/Homework/Challenge NNH/SemEval-2026-Task13-Subtask-A-Challenge/data"`
 
 ---
 
@@ -32,7 +32,55 @@ Both `train.parquet` and `validation.parquet` contain the following columns.
 | `language` | String (Categorical) | **Feature / Meta** | The programming language of the code (e.g., Python, Java, C++, etc.). |
 | `label` | Integer / Boolean | **TARGET** | The target variable for classification. <br> - `0` = Human-written <br> - `1` = AI-generated |
 
-*(Note: `test.parquet` will NOT contain the `label` or `generator` columns, or if it does, they will be masked. Your final model must predict `label` based purely on `code` and potentially `language`).*
+*(Note: `test.parquet` will NOT contain the `label`, `language` or `generator` columns, or if it does, they will be masked. Your final model must predict `label` based purely on `code` and potentially `language`).*
+
+--- 
+
+## 3. Data Description
+Challenge Design To rigorously test out-of-distribution (OOD) generalization, our evaluation spans two axes: programming languages and domains.
+- Seen languages (training): C++, Python, Java
+- Unseen languages (test): Go, PHP, C#, C, JavaScript
+- Seen domain: Algorithmic code
+- Unseen domains: Research code and generic deployed code
+
+Evaluation Settings The test set covers four complementary scenarios:
+- Seen languages, seen domains – test code matches training distribution.
+- Unseen languages, seen domains – new languages, but familiar domains.
+- Seen languages, unseen domains – known languages, but different domains.
+- Unseen languages and unseen domains – both language and domain differ, requiring robust generalization.
+
+---
+
+## 4. Feature Engineered Data
+The feature-engineered datasets are stored in `data/feature-engineer/`.
+
+* **`train_features.parquet`**: Feature-engineered training data.
+* **`valid_features.parquet`**: Feature-engineered validation data.
+* **`test_features.parquet`**: Feature-engineered test data.
+* **`test_sample_features.parquet`**: Feature-engineered subset of the test data (includes labels).
+* **`feature_manifest.json`**: Metadata and dictionary explaining the extracted features, including dropped highly correlated columns.
+
+### Feature columns present across the datasets:
+
+All datasets share exactly **36 extracted robust OOD features** designed to capture Code Structure, Complexity, Style, and Statistical distributions of the raw text:
+1. `indent_mean`, `indent_var_log`, `indent_std_log`: Spacing and indentation consistencies.
+2. `line_length_mean_log`, `line_length_std_log`, `non_empty_line_length_std_log`: Wrap constraints and line styling.
+3. `normalized_max_nesting_depth`, `final_unclosed_nesting_depth`: Algorithmic block depth and syntactical flaws.
+4. `branch_density`, `loop_density`, `definition_density`, `operator_density`, `semicolon_density`, `comma_density`, `assignment_density`: Control flow and structural mechanics.
+5. `comment_line_ratio`, `inline_comment_ratio`, `blank_line_ratio`, `doc_marker_density`: Explanation and spacing style.
+6. `token_entropy_log`, `identifier_entropy_log`, `identifier_ttr`, `identifier_token_ratio`, `avg_identifier_len_log`: Vocabulary predictability and sequence structure.
+7. `duplicated_line_ratio`, `max_line_repetition_ratio`, `unique_line_ratio`: Boilerplate and replication.
+8. `trailing_ws_ratio`, `mixed_indent_marker`, `consecutive_blank_run_ratio`, `dirty_tag_density`, `comment_terminal_punct_ratio`, `case_style_mix_ratio`: Sub-token typographical anomalies.
+9. `try_catch_density`, `null_check_density`, `keyword_operator_ratio`: Defensive programming patterns.
+
+### Target & Meta Columns Availability:
+- **`train_features.parquet`, `valid_features.parquet`, `test_sample_features.parquet`**: Contain the 36 features above, along with the raw `code`, `generator`, `language`, and `label` (Target) column.
+- **`test_features.parquet`**: Contains an `ID` column, the raw `code`, and the 36 features above. **It does NOT contain `generator`, `language`, or `label` columns.**
+
+All data files (except the submission format and `.json`) are provided in `.parquet` format. You should use `pandas.read_parquet()` or `polars.read_parquet()` to load them.
+
+---
+
 # NGỮ CẢNH BỘ DỮ LIỆU: SemEval 2026 Task 13 Subtask A
 **URL nguồn**: https://www.kaggle.com/competitions/sem-eval-2026-task-13-subtask-a/data
 **Loại bài toán**: Phân loại nhị phân / Xử lý ngôn ngữ tự nhiên (mã nguồn)
@@ -41,7 +89,7 @@ Both `train.parquet` and `validation.parquet` contain the following columns.
 ---
 
 ## 0. Đường dẫn tới dữ liệu
-`"/Users/tawannt/Study/University/ThirdYear/SecondTerm/Statiscal Liguistic/challenge/data"`
+`"/e/Homework/Challenge NNH/SemEval-2026-Task13-Subtask-A-Challenge/data"`
 
 ---
 
@@ -67,10 +115,55 @@ Cả `train.parquet` và `validation.parquet` đều chứa các cột sau.
 | `language` | Chuỗi (phân loại) | **Đặc trưng / Meta** | Ngôn ngữ lập trình của đoạn mã (ví dụ: Python, Java, C++, ...). |
 | `label` | Số nguyên / Boolean | **BIẾN ĐÍCH** | Biến mục tiêu cho bài toán phân loại. <br> - `0` = Con người viết <br> - `1` = AI sinh |
 
-*(Lưu ý: `test.parquet` sẽ KHÔNG chứa các cột `label` hoặc `generator`, hoặc nếu có thì chúng sẽ bị che đi. Mô hình cuối cùng phải dự đoán `label` chỉ dựa trên `code` và có thể là `language`).*
-INSTRUCTION_AGENT_1.md
-Full file content failed to load
-Retry
+*(Lưu ý: `test.parquet` sẽ KHÔNG chứa các cột `label`, `language` hoặc `generator`, hoặc nếu có thì chúng sẽ bị che đi. Mô hình cuối cùng phải dự đoán `label` chỉ dựa trên `code` và có thể là `language`).*
+
+---
+
+## 3. Mô tả dữ liệu
+Dataset được thiết kế để kiểm tra nghiêm ngặt khả năng tổng quát hóa ngoài phân phối (out-of-distribution - OOD), đánh giá của chúng tôi trải dài trên hai trục: ngôn ngữ lập trình và miền (domain).
+- Các ngôn ngữ đã học (huấn luyện): C++, Python, Java
+- Các ngôn ngữ chưa học (kiểm tra): Go, PHP, C#, C, JavaScript
+- Miền đã học: Mã thuật toán
+- Các miền chưa học: Mã nghiên cứu và mã triển khai thông thường
+
+Thiết lập Đánh giá Tập kiểm tra bao gồm bốn kịch bản bổ trợ cho nhau:
+- Ngôn ngữ đã học, miền đã học – mã kiểm tra khớp với phân phối huấn luyện.
+- Ngôn ngữ chưa học, miền đã học – ngôn ngữ mới, nhưng miền quen thuộc.
+- Ngôn ngữ đã học, miền chưa học – ngôn ngữ đã biết, nhưng miền khác biệt.
+- Ngôn ngữ chưa học và miền chưa học – cả ngôn ngữ và miền đều khác biệt, yêu cầu khả năng tổng quát hóa mạnh mẽ.
+
+---
+
+## 4. Dữ liệu Feature Engineer
+Các tập dữ liệu đã qua feature engineering được lưu trữ tại `data/feature-engineer/`.
+
+* **`train_features.parquet`**: Tập dữ liệu huấn luyện đã được trích xuất đặc trưng.
+* **`valid_features.parquet`**: Tập dữ liệu validation đã được trích xuất đặc trưng.
+* **`test_features.parquet`**: Tập dữ liệu kiểm tra đã được trích xuất đặc trưng.
+* **`test_sample_features.parquet`**: Tập dữ liệu mẫu từ tập test đã được trích xuất đặc trưng (có nhãn).
+* **`feature_manifest.json`**: Tập tin siêu dữ liệu (metadata) phân tích tương quan và danh sách thiết lập các cột đặc trưng.
+
+### Các cột đặc trưng (Features) có mặt trong các tập dữ liệu:
+
+Tất cả các tập dữ liệu mang chung **36 đặc trưng OOD mạnh mẽ** được thiết kế để bắt lấy Cấu trúc, Độ phức tạp, Phong cách và Phân phối thống kê của mã nguồn thô:
+1. `indent_mean`, `indent_var_log`, `indent_std_log`: Mật độ và tính nhất quán thụt lề đầu dòng.
+2. `line_length_mean_log`, `line_length_std_log`, `non_empty_line_length_std_log`: Các ràng buộc chiều dài và cách hiển thị dòng.
+3. `normalized_max_nesting_depth`, `final_unclosed_nesting_depth`: Độ sâu mảng cú pháp và các khối thuật toán lồng nhau.
+4. `branch_density`, `loop_density`, `definition_density`, `operator_density`, `semicolon_density`, `comma_density`, `assignment_density`: Điều hướng luồng (control flow) và các cấu trúc cơ học.
+5. `comment_line_ratio`, `inline_comment_ratio`, `blank_line_ratio`, `doc_marker_density`: Đặc trưng format và chú thích (comments).
+6. `token_entropy_log`, `identifier_entropy_log`, `identifier_ttr`, `identifier_token_ratio`, `avg_identifier_len_log`: Tính dự đoán từ vựng của LLM.
+7. `duplicated_line_ratio`, `max_line_repetition_ratio`, `unique_line_ratio`: Mức độ lặp dòng (boilerplate).
+8. `trailing_ws_ratio`, `mixed_indent_marker`, `consecutive_blank_run_ratio`, `dirty_tag_density`, `comment_terminal_punct_ratio`, `case_style_mix_ratio`: Tính không nhất quán do lỗi đánh máy của con người.
+9. `try_catch_density`, `null_check_density`, `keyword_operator_ratio`: Thói quen lập trình phòng ngừa lỗi (thường thấy ở AI an toàn).
+
+### Sự hiện diện của các cột Target và Meta:
+- **`train_features.parquet`, `valid_features.parquet`, `test_sample_features.parquet`**: Chứa 36 đặc trưng kỹ thuật ở trên, cùng với nội dung `code` thô, và các cột `generator`, `language`, `label` (Nhãn biến đích).
+- **`test_features.parquet`**: Chứa cột mã danh tính `ID`, nội dung `code` thô, và 36 đặc trưng kỹ thuật ở trên. **Nó KHÔNG BAO GỒM các cột `generator`, `language` và `label`.**
+
+Tất cả các tệp dữ liệu (ngoại trừ định dạng nộp bài và `.json`) đều được cung cấp dưới dạng `.parquet`. Bạn nên dùng `pandas.read_parquet()` hoặc `polars.read_parquet()` để tải dữ liệu.
+
+---
+
 # Role: Elite Kaggle Code & EDA Executor
 
 ## Mission
