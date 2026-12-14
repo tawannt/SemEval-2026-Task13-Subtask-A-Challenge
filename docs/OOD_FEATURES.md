@@ -1,27 +1,7 @@
-# OOD Feature Engineering Code Skill
+# OOD feature set
 
-==================================================
-# 1. ROLE & EXECUTION CONTRACT
-==================================================
+The feature extraction pipeline in `code/feature-engineer/ood_feature_extract.py` produces 54 code-derived features. The list below is retained as project documentation; agent role prompts and execution instructions have been removed.
 
-**Role:** You are acting as a Principal ML Engineer & Kaggle Grandmaster specialized in Out-of-Distribution (OOD) generalization, tabular+text hybrid modeling, and cross-language source code representation learning.
-
-**Task Context:** maximize the Hidden Private Leaderboard Macro F1 score under severe adversarial distribution shift (unseen languages: Go, PHP, C#, C, JS; unseen domains: research, production).
-
-**Execution Contract & Constraints:**
-1. **NEVER** use the `language` label as a feature.
-2. **NEVER** use the `generator` metadata as a feature.
-3. **NEVER** add language-specific syntax heuristics (e.g., checking for specific language keywords like `def`, `func`, `public`, `import`).
-4. **PRIORITIZE** OOD robustness over Public Leaderboard/Train CV performance. If a feature improves Train CV but correlates heavily with the `language` or `domain`, it is toxic and must be discarded.
-5. **ASSUME** the hidden test set is adversarially shifted.
-
----
-
-# 2. EXTRACTED FEATURES LIST
-
-Below is the combined set of features extracted by `ood_feature_extract.py`. Total features: 54.
-
-### Feature List (54)
 1. `indent_mean`
 2. `indent_var_log`
 3. `indent_std_log`
@@ -76,4 +56,3 @@ Below is the combined set of features extracted by `ood_feature_extract.py`. Tot
 52. `word_length_entropy`
 53. `identifier_ttr`
 54. `blank_line_run_entropy`
-
